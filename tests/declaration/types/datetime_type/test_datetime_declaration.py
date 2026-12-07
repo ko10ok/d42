@@ -197,6 +197,52 @@ def test_datetime_min_max_value_declaration():
         assert sch.props.max == max_value
 
 
+def test_datetime_min_max_equal_value_declaration():
+    with given:
+        value = datetime(2023, 6, 1)
+
+    with when:
+        sch = schema.datetime.min(value).max(value)
+
+    with then:
+        assert sch.props.min == value
+        assert sch.props.max == value
+
+
+def test_datetime_min_max_overlap_declaration_error():
+    with given:
+        min_value = datetime(2023, 6, 1)
+        max_value = datetime(2023, 1, 1)
+        sch = schema.datetime.min(min_value)
+
+    with when, raises(Exception) as exception:
+        sch.max(max_value)
+
+    with then:
+        assert exception.type is DeclarationError
+        assert str(exception.value) == (
+            f"`{sch!r}` max value must be greater than or equal to "
+            f"{min_value}, {max_value} given"
+        )
+
+
+def test_datetime_max_min_overlap_declaration_error():
+    with given:
+        max_value = datetime(2023, 1, 1)
+        min_value = datetime(2023, 6, 1)
+        sch = schema.datetime.max(max_value)
+
+    with when, raises(Exception) as exception:
+        sch.min(min_value)
+
+    with then:
+        assert exception.type is DeclarationError
+        assert str(exception.value) == (
+            f"`{sch!r}` min value must be less than or equal to "
+            f"{max_value}, {min_value} given"
+        )
+
+
 def test_datetime_min_max_with_value_declaration():
     with given:
         value = datetime(2023, 6, 1)

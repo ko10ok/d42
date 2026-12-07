@@ -66,6 +66,9 @@ class DateTimeSchema(Schema[DateTimeProps]):
         if (self.props.value is not Nil) and (value > self.props.value):
             raise make_incorrect_min_error(self, self.props.value, value)
 
+        if (self.props.max is not Nil) and (value > self.props.max):
+            raise make_incorrect_min_error(self, self.props.max, value)
+
         return self.__class__(self.props.update(min=value))
 
     def max(self, /, value: datetime) -> "DateTimeSchema":
@@ -77,5 +80,8 @@ class DateTimeSchema(Schema[DateTimeProps]):
 
         if (self.props.value is not Nil) and (value < self.props.value):
             raise make_incorrect_max_error(self, self.props.value, value)
+
+        if (self.props.min is not Nil) and (value < self.props.min):
+            raise make_incorrect_max_error(self, self.props.min, value)
 
         return self.__class__(self.props.update(max=value))
